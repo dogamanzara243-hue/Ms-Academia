@@ -273,7 +273,7 @@
         <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 pb-4">
           <div>
             <h2 class="text-xl font-extrabold text-slate-900">Ms-Academia Yönetim Paneli</h2>
-            <p class="text-xs sm:text-sm text-slate-600">İzinli T.C. ekleyin/kaldırın, hangi eğitime kimin katıldığını takip edin, kurs, ders ve sınav sorusu oluşturun.</p>
+            <p class="text-xs sm:text-sm text-slate-600">İzinli T.C. ekleyin/kaldırın, hangi eğitime kimin katıldığını takip edin, kurs, ders, video ve sınav sorularını yönetin.</p>
           </div>
           <div class="flex items-center gap-2">
             <span class="px-3 py-1 rounded-full bg-amber-100 text-amber-900 text-xs font-bold">Yönetici Aktif</span>
@@ -441,6 +441,46 @@
               <i class="fa-solid fa-plus-circle mr-1"></i>Soruyu Kaydet ve Yeni Soru Hazırla
             </button>
           </form>
+        </div>
+      </div>
+
+      <!-- KAYITLI EĞİTİM, DERS/VİDEO VE SORU SİLME YÖNETİMİ -->
+      <div class="bg-white border border-slate-200 rounded-2xl p-5 sm:p-6 shadow-sm space-y-6">
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 pb-3">
+          <div>
+            <h3 class="font-extrabold text-slate-900 text-base">
+              <i class="fa-solid fa-trash-can mr-1.5 text-red-700"></i>Eğitim, Ders/Video ve Soru Silme Yönetimi
+            </h3>
+            <p class="text-xs text-slate-600">Kurs seçerek dersleri, videoları ve sınav sorularını listeleyebilir veya kalıcı olarak silebilirsiniz.</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <select id="adm-manage-course" onchange="loadAdminCourseItems()"
+              class="px-3 py-2 rounded-xl border border-slate-300 text-xs sm:text-sm font-semibold admin-course-select"></select>
+            <button type="button" onclick="loadAdminCourseItems()"
+              class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-xs font-bold text-slate-800">
+              <i class="fa-solid fa-rotate mr-1"></i>Yenile
+            </button>
+          </div>
+        </div>
+
+        <!-- EĞİTİMLER LİSTESİ -->
+        <div class="space-y-2">
+          <h4 class="text-xs font-extrabold uppercase tracking-wider text-slate-500">Kayıtlı Eğitimler</h4>
+          <div id="adm-courses-manage-list" class="space-y-2 text-sm"></div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 pt-2 border-t border-slate-100">
+          <!-- DERSLER / VİDEOLAR LİSTESİ -->
+          <div class="space-y-2">
+            <h4 class="text-xs font-extrabold uppercase tracking-wider text-slate-500">Seçili Kursun Dersleri / Videoları</h4>
+            <div id="adm-lessons-manage-list" class="space-y-2 text-sm"></div>
+          </div>
+
+          <!-- SORULAR LİSTESİ -->
+          <div class="space-y-2">
+            <h4 class="text-xs font-extrabold uppercase tracking-wider text-slate-500">Seçili Kursun Sınav Soruları</h4>
+            <div id="adm-questions-manage-list" class="space-y-2 text-sm"></div>
+          </div>
         </div>
       </div>
     </section>
@@ -1274,6 +1314,7 @@
       const opts = (data || []).map(c => `<option value="${c.id}">${escapeHtml(c.title)}</option>`).join('');
       document.querySelectorAll('.admin-course-select').forEach(sel => sel.innerHTML = opts);
       refreshQuizCountForSelectedCourse();
+      loadAdminCourseItems();
     }
 
     async function refreshQuizCountForSelectedCourse() {
@@ -1283,6 +1324,131 @@
       if (!courseId || !badge) return;
       const { count } = await sb.from('quiz_questions').select('*', { count: 'exact', head: true }).eq('course_id', courseId);
       badge.textContent = `Seçili Kursta: ${count || 0} Soru`;
+    }
+
+    async function loadAdminCourseItems() {
+      if (!initSupabase()) return;
+
+      const { data: allCourses } = await sb
+        .from('courses')
+        .select('id, title, document_type')
+        .order('created_at', { ascending: false });
+
+      const coursesList = allCourses || [];
+      const coursesBox = document.getElementById('adm-courses-manage-list');
+      if (coursesBox) {
+        coursesBox.innerHTML = coursesList.length
+          ? coursesList.map(c => `
+              <div class="flex items-center justify-between gap-3 p-3 rounded-xl bg-slate-50 border border-slate-200">
+                <div>
+                  <div class="font-bold text-slate-900">${escapeHtml(c.title)}</div>
+                  <div class="text-xs text-slate-500">${escapeHtml(c.document_type || 'Eğitim Sertifikası')}</div>
+                </div>
+                <button type="button" onclick="deleteCourse('${c.id}', '${escapeHtml(c.title)}')"
+                  class="px-3 py-1.5 rounded-lg bg-red-600 hover:bg-red-700 text-white text-xs font-bold shrink-0">
+                  <i class="fa-solid fa-trash mr-1"></i>Eğitimi Sil
+                </button>
+              </div>
+            `).join('')
+          : '<div class="text-xs text-slate-500">Kayıtlı eğitim bulunmuyor.</div>';
+      }
+
+      const manageSelect = document.getElementById('adm-manage-course');
+      const selectedId = manageSelect?.value || coursesList[0]?.id;
+      const lessonsBox = document.getElementById('adm-lessons-manage-list');
+      const questionsBox = document.getElementById('adm-questions-manage-list');
+
+      if (!selectedId) {
+        if (lessonsBox) lessonsBox.innerHTML = '<div class="text-xs text-slate-500">Önce bir eğitim ekleyin.</div>';
+        if (questionsBox) questionsBox.innerHTML = '<div class="text-xs text-slate-500">Önce bir eğitim ekleyin.</div>';
+        return;
+      }
+
+      const [{ data: lessonsData }, { data: questionsData }] = await Promise.all([
+        sb.from('lessons').select('id, title, order_no, video_url').eq('course_id', selectedId).order('order_no', { ascending: true }),
+        sb.from('quiz_questions').select('id, question_text, correct_option').eq('course_id', selectedId)
+      ]);
+
+      if (lessonsBox) {
+        lessonsBox.innerHTML = (lessonsData && lessonsData.length)
+          ? lessonsData.map(ls => `
+              <div class="flex items-center justify-between gap-2 p-3 rounded-xl bg-slate-50 border border-slate-200">
+                <div class="min-w-0">
+                  <div class="font-bold text-slate-900 truncate">${ls.order_no}. ${escapeHtml(ls.title)}</div>
+                  <div class="text-[11px] text-slate-500 truncate">
+                    ${ls.video_url ? 'Video linki: ' + escapeHtml(ls.video_url) : 'Sadece metin dersi'}
+                  </div>
+                </div>
+                <div class="flex items-center gap-1.5 shrink-0">
+                  ${ls.video_url ? `
+                    <button type="button" onclick="clearLessonVideo('${ls.id}')"
+                      class="px-2.5 py-1.5 rounded-lg bg-amber-100 hover:bg-amber-200 text-amber-900 text-xs font-bold"
+                      title="Sadece video bağlantısını kaldır">
+                      Videoyu Sil
+                    </button>
+                  ` : ''}
+                  <button type="button" onclick="deleteLesson('${ls.id}', '${escapeHtml(ls.title)}')"
+                    class="px-2.5 py-1.5 rounded-lg bg-red-600 hover:bg-red-700 text-white text-xs font-bold">
+                    Dersi Sil
+                  </button>
+                </div>
+              </div>
+            `).join('')
+          : '<div class="text-xs text-slate-500">Bu eğitime ait ders bulunmuyor.</div>';
+      }
+
+      if (questionsBox) {
+        questionsBox.innerHTML = (questionsData && questionsData.length)
+          ? questionsData.map((q, idx) => `
+              <div class="flex items-center justify-between gap-2 p-3 rounded-xl bg-slate-50 border border-slate-200">
+                <div class="min-w-0">
+                  <div class="font-bold text-slate-900 truncate">${idx + 1}. ${escapeHtml(q.question_text)}</div>
+                  <div class="text-[11px] text-emerald-700 font-semibold">Doğru Şık: ${escapeHtml(q.correct_option)}</div>
+                </div>
+                <button type="button" onclick="deleteQuizQuestion('${q.id}')"
+                  class="px-2.5 py-1.5 rounded-lg bg-red-600 hover:bg-red-700 text-white text-xs font-bold shrink-0">
+                  Soruyu Sil
+                </button>
+              </div>
+            `).join('')
+          : '<div class="text-xs text-slate-500">Bu eğitime ait sınav sorusu bulunmuyor.</div>';
+      }
+    }
+
+    async function deleteCourse(courseId, title) {
+      if (!confirm(`"${title}" eğitimini ve bağlı ders/sorularını silmek istediğinize emin misiniz?`)) return;
+      await sb.from('quiz_questions').delete().eq('course_id', courseId);
+      await sb.from('lessons').delete().eq('course_id', courseId);
+      const { error } = await sb.from('courses').delete().eq('id', courseId);
+      if (error) return showToast('Eğitim silinemedi: ' + error.message, true);
+      showToast('Eğitim silindi.');
+      populateAdminCourseSelects();
+      loadCourses();
+    }
+
+    async function clearLessonVideo(lessonId) {
+      if (!confirm('Bu dersin video bağlantısını kaldırmak istiyor musunuz?')) return;
+      const { error } = await sb.from('lessons').update({ video_url: null }).eq('id', lessonId);
+      if (error) return showToast('Video kaldırılamadı: ' + error.message, true);
+      showToast('Ders video bağlantısı silindi.');
+      loadAdminCourseItems();
+    }
+
+    async function deleteLesson(lessonId, title) {
+      if (!confirm(`"${title}" dersini silmek istiyor musunuz?`)) return;
+      const { error } = await sb.from('lessons').delete().eq('id', lessonId);
+      if (error) return showToast('Ders silinemedi: ' + error.message, true);
+      showToast('Ders silindi.');
+      loadAdminCourseItems();
+    }
+
+    async function deleteQuizQuestion(questionId) {
+      if (!confirm('Bu sınav sorusunu silmek istiyor musunuz?')) return;
+      const { error } = await sb.from('quiz_questions').delete().eq('id', questionId);
+      if (error) return showToast('Soru silinemedi: ' + error.message, true);
+      showToast('Soru silindi.');
+      loadAdminCourseItems();
+      refreshQuizCountForSelectedCourse();
     }
 
     async function createCourse(e) {
@@ -1323,6 +1489,7 @@
       document.getElementById('adm-lesson-course').value = selectedCourseId;
       document.getElementById('adm-lesson-order').value = currentOrder + 1;
       showToast('Ders eklendi!');
+      loadAdminCourseItems();
     }
 
     async function createQuizQuestion(e) {
@@ -1351,6 +1518,7 @@
       document.getElementById('adm-quiz-correct').value = selectedCorrect;
 
       await refreshQuizCountForSelectedCourse();
+      loadAdminCourseItems();
       showToast('Soru kaydedildi! Yeni soruyu girebilirsin.');
     }
 
@@ -1377,4 +1545,4 @@
     });
   </script>
 </body>
-          </html>
+  </html>
