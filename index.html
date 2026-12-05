@@ -9,7 +9,6 @@
   <meta property="og:description" content="Eğitimleri tamamlayın, sınavı geçin ve Ms-Academia onaylı katılım belgenizi veya sertifikanızı QR kod ve belge numarasıyla doğrulayın." />
   <meta property="og:type" content="website" />
 
-  <!-- Tarayıcı Sekme İkonu (Favicon) -->
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230f172a'/%3E%3Cpath d='M32 14L52 24L32 34L12 24L32 14Z' fill='%23fbbf24'/%3E%3Cpath d='M20 29V41C20 46 25.4 50 32 50C38.6 50 44 46 44 41V29L32 35L20 29Z' fill='%23ffffff'/%3E%3C/svg%3E" />
 
   <script src="https://cdn.tailwindcss.com"></script>
@@ -101,7 +100,7 @@
       </div>
       <div class="flex items-center gap-2">
         <button onclick="openStudentModal()" class="px-3 py-1.5 rounded-md bg-blue-900 text-white font-semibold hover:bg-blue-800 transition">
-          Katılımcı Girişi / Kayıt
+          Katılımcı Girişi
         </button>
         <button id="btn-sb-config" onclick="openConfigModal()" class="px-2.5 py-1.5 rounded-md bg-white border border-slate-300 text-slate-700 hover:bg-slate-50 font-medium">
           <i class="fa-solid fa-database mr-1"></i>Supabase Ayarı
@@ -121,11 +120,11 @@
       <div class="bg-gradient-to-r from-[#0f172a] via-[#1e293b] to-[#1e3a8a] text-white rounded-2xl p-6 sm:p-8 shadow-sm">
         <div class="max-w-3xl space-y-2">
           <span class="inline-block px-3 py-1 rounded-full bg-amber-400/20 border border-amber-300/30 text-amber-200 text-xs font-semibold">
-            Ms-Academia Eğitim Platformu
+            Ms-Academia Özel Eğitim Portalı
           </span>
           <h1 class="text-2xl sm:text-3xl font-extrabold">Eğitim Programları ve Belge Merkezi</h1>
           <p class="text-slate-200 text-sm sm:text-base leading-relaxed">
-            Video ve metin derslerle eğitiminizi tamamlayın, günlük kota kurallarına göre ilerleyin, sınavı geçin ve QR kodlu Ms-Academia belgenizi oluşturun.
+            Yetkili katılımcı girişiyle dersleri tamamlayın, günlük kota kurallarına göre ilerleyin, sınavı geçin ve QR kodlu Ms-Academia belgenizi oluşturun.
           </p>
         </div>
       </div>
@@ -268,23 +267,53 @@
       </div>
     </section>
 
-    <!-- 3. YÖNETİM PANELİ (ŞİFRE KORUMALI) -->
+    <!-- 3. YÖNETİM PANELİ -->
     <section id="tab-admin" class="hidden space-y-6">
-      <div class="bg-white border border-slate-200 rounded-2xl p-5 sm:p-6 shadow-sm space-y-5">
+      <div class="bg-white border border-slate-200 rounded-2xl p-5 sm:p-6 shadow-sm space-y-4">
         <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 pb-4">
           <div>
             <h2 class="text-xl font-extrabold text-slate-900">Ms-Academia Yönetim Paneli</h2>
-            <p class="text-xs sm:text-sm text-slate-600">Kurs, günlük limit, belge türü (Katılım Belgesi / Sertifika), ders ve birden fazla sınav sorusu ekleyin.</p>
+            <p class="text-xs sm:text-sm text-slate-600">İzinli T.C. ekleyin/kaldırın, hangi eğitime kimin katıldığını takip edin, kurs, ders ve sınav sorusu oluşturun.</p>
           </div>
           <div class="flex items-center gap-2">
-            <span class="px-3 py-1 rounded-full bg-amber-100 text-amber-900 text-xs font-bold">Yönetici Oturumu Aktif</span>
-            <button onclick="lockAdmin()" class="px-3 py-1 rounded-full bg-slate-200 hover:bg-slate-300 text-slate-800 text-xs font-bold">
-              Kilitle
-            </button>
+            <span class="px-3 py-1 rounded-full bg-amber-100 text-amber-900 text-xs font-bold">Yönetici Aktif</span>
+            <button onclick="lockAdmin()" class="px-3 py-1 rounded-full bg-slate-200 hover:bg-slate-300 text-slate-800 text-xs font-bold">Kilitle</button>
           </div>
         </div>
 
-        <form onsubmit="createCourse(event)" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+        <!-- İZİNLİ KATILIMCI EKLEME VE KALDIRMA -->
+        <div class="bg-blue-50/60 border border-blue-200 rounded-xl p-4 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h3 class="font-extrabold text-sm text-blue-950"><i class="fa-solid fa-user-plus mr-1.5"></i>Eğitime Girebilecek İzinli T.C. Yönetimi</h3>
+            <span id="allowed-count-badge" class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-blue-100 text-blue-900">0 İzinli Kişi</span>
+          </div>
+          <form onsubmit="addAllowedStudent(event)" class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+            <input id="adm-allow-tc" type="text" required pattern="[0-9]{11}" maxlength="11" placeholder="11 Haneli T.C. No"
+              class="px-3.5 py-2 rounded-xl border border-slate-300 bg-white text-sm" />
+            <input id="adm-allow-name" type="text" placeholder="Katılımcı Ad Soyad (Not)"
+              class="px-3.5 py-2 rounded-xl border border-slate-300 bg-white text-sm" />
+            <button type="submit" class="px-4 py-2 rounded-xl bg-blue-900 hover:bg-blue-800 text-white text-sm font-bold">
+              İzin Listesine Ekle
+            </button>
+          </form>
+          <div id="allowed-students-list" class="text-xs text-slate-700 flex flex-wrap gap-2 pt-1"></div>
+        </div>
+
+        <!-- KATILIMCI İLERLEME & BELGE TAKİBİ -->
+        <div class="border border-slate-200 rounded-xl p-4 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h3 class="font-extrabold text-sm text-slate-900"><i class="fa-solid fa-table-list mr-1.5 text-emerald-700"></i>Hangi Eğitime Kim Katılmış (İlerleme & Belge Takibi)</h3>
+            <button onclick="loadAdminTracking()" class="px-3 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs font-bold text-blue-900">
+              <i class="fa-solid fa-rotate mr-1"></i>Listeyi Yenile
+            </button>
+          </div>
+          <div id="admin-tracking-box" class="overflow-x-auto text-xs">
+            <div class="text-slate-500">Takip verileri yükleniyor...</div>
+          </div>
+        </div>
+
+        <!-- YENİ KURS EKLEME -->
+        <form onsubmit="createCourse(event)" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 pt-2">
           <div>
             <label class="block text-xs font-bold text-slate-700 mb-1">Kurs / Eğitim Adı *</label>
             <input id="adm-course-title" type="text" required placeholder="Eğitim adını yazın"
@@ -358,8 +387,8 @@
               </div>
             </div>
             <div>
-              <label class="block text-xs font-bold text-slate-700 mb-1">Video Linki (İsteğe bağlı)</label>
-              <input id="adm-lesson-video" type="url" placeholder="https://www.youtube.com/watch?v=..."
+              <label class="block text-xs font-bold text-slate-700 mb-1">Video Linki (YouTube / MP4 - İsteğe bağlı)</label>
+              <input id="adm-lesson-video" type="url" placeholder="https://youtu.be/..."
                 class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" />
             </div>
             <div>
@@ -390,7 +419,7 @@
             </div>
             <div>
               <label class="block text-xs font-bold text-slate-700 mb-1">Soru Metni *</label>
-              <input id="adm-quiz-q" type="text" required placeholder="Soruyu yazın (ekledikten sonra yenisini girebilirsiniz)..."
+              <input id="adm-quiz-q" type="text" required placeholder="Soruyu yazın..."
                 class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" />
             </div>
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
@@ -454,7 +483,7 @@
     </div>
   </div>
 
-  <!-- BELGE GÖRÜNTÜLEME MODALI (QR KODLU Ms-Academia BELGESİ) -->
+  <!-- BELGE GÖRÜNTÜLEME MODALI -->
   <div id="cert-modal" class="fixed inset-0 z-50 hidden bg-slate-950/75 flex items-center justify-center p-3 sm:p-6 overflow-y-auto">
     <div class="bg-white rounded-2xl max-w-4xl w-full p-4 sm:p-6 shadow-2xl space-y-4 my-auto">
       <div class="flex flex-wrap items-center justify-between gap-2 no-print">
@@ -500,7 +529,6 @@
             <p id="cert-statement-text" class="max-w-xl mx-auto text-xs sm:text-sm leading-relaxed text-[#36332c]"></p>
           </div>
 
-          <!-- ALT SOL QR KOD DOĞRULAMA + ALT SAĞ İMZA -->
           <div class="flex items-end justify-between gap-4 pt-2">
             <div class="flex items-center gap-2.5">
               <img id="cert-qr-img" alt="Belge Doğrulama QR Kodu" class="w-16 h-16 sm:w-20 sm:h-20 bg-white p-1 rounded border border-[#8f8675]" />
@@ -525,7 +553,7 @@
   <div id="student-modal" class="fixed inset-0 z-50 hidden bg-slate-950/60 flex items-center justify-center p-4">
     <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl space-y-4">
       <div class="flex items-center justify-between">
-        <h3 class="font-extrabold text-lg text-slate-900">Katılımcı Bilgileri</h3>
+        <h3 class="font-extrabold text-lg text-slate-900">Katılımcı Girişi</h3>
         <button onclick="closeStudentModal()" class="text-slate-400 hover:text-slate-700"><i class="fa-solid fa-xmark"></i></button>
       </div>
       <form onsubmit="saveStudentProfile(event)" class="space-y-3">
@@ -539,13 +567,8 @@
           <input id="st-tc" type="text" required pattern="[0-9]{11}" maxlength="11" placeholder="12345678901"
             class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm" />
         </div>
-        <div>
-          <label class="block text-xs font-bold text-slate-700 mb-1">E-posta (İsteğe bağlı)</label>
-          <input id="st-email" type="email" placeholder="ornek@mail.com"
-            class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm" />
-        </div>
         <button type="submit" class="w-full py-2.5 rounded-xl bg-blue-900 hover:bg-blue-800 text-white font-bold text-sm">
-          Kaydet ve Devam Et
+          Yetki Kontrolü ve Giriş
         </button>
       </form>
     </div>
@@ -577,11 +600,16 @@
   </div>
 
   <script>
-    // Kendi bilgilerini buraya yazarsan yeni giren kimse Supabase ayarı yapmaz:
+    // 1. SUPABASE AYARLARI
     const DEFAULT_SB_URL = 'https://voithsrtzjswezbbxody.supabase.co';
     const DEFAULT_SB_KEY = 'sb_publishable_a9dPbvFPYlB6mqFV5dq0ZQ_YuO-wkHP';
-    // Yönetim paneli şifresi (istediğin şifreyle değiştirebilirsin):
-    const DEFAULT_ADMIN_PASS = 'B194639bbb';
+    // 2. YÖNETİCİ ŞİFRESİ
+    const DEFAULT_ADMIN_PASS = '194639bbb';
+    // 3. SADECE İZİNLİ T.C.'LER GİREBİLSİN Mİ? (true = evet, false = herkes)
+    const REQUIRE_ALLOWLIST = true;
+    // 4. TELEGRAM BİLDİRİM AYARLARI
+    const TG_BOT_TOKEN = '9238868792:AAEpLAt6GUgBhkQazWEnjKyo_Ews1bcnchY';
+    const TG_CHAT_ID = '6080654699';
 
     let sb = null;
     let courses = [];
@@ -612,6 +640,17 @@
       return false;
     }
 
+    async function notifyTelegram(message) {
+      if (!TG_BOT_TOKEN || !TG_CHAT_ID) return;
+      try {
+        await fetch(`https://api.telegram.org/bot${TG_BOT_TOKEN}/sendMessage`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ chat_id: TG_CHAT_ID, text: message })
+        });
+      } catch (_) {}
+    }
+
     function showToast(msg, isError = false) {
       const box = document.getElementById('toast-box');
       box.textContent = msg;
@@ -628,26 +667,23 @@
         document.getElementById(`tab-${t}`).classList.toggle('hidden', t !== tab);
       });
       if (tab === 'catalog') loadCourses();
-      if (tab === 'admin') populateAdminCourseSelects();
+      if (tab === 'admin') {
+        populateAdminCourseSelects();
+        loadAllowedStudents();
+        loadAdminTracking();
+      }
     }
 
     function openAdminAccess() {
-      if (adminUnlocked) {
-        switchTab('admin');
-        return;
-      }
+      if (adminUnlocked) return switchTab('admin');
       document.getElementById('adm-pass-input').value = '';
       document.getElementById('admin-login-modal').classList.remove('hidden');
     }
-
-    function closeAdminLoginModal() {
-      document.getElementById('admin-login-modal').classList.add('hidden');
-    }
+    function closeAdminLoginModal() { document.getElementById('admin-login-modal').classList.add('hidden'); }
 
     function verifyAdminPassword(e) {
       e.preventDefault();
-      const entered = document.getElementById('adm-pass-input').value.trim();
-      if (entered === DEFAULT_ADMIN_PASS) {
+      if (document.getElementById('adm-pass-input').value.trim() === DEFAULT_ADMIN_PASS) {
         adminUnlocked = true;
         sessionStorage.setItem('msa_admin_ok', '1');
         closeAdminLoginModal();
@@ -678,23 +714,55 @@
       if (student) {
         document.getElementById('st-fullname').value = student.full_name || '';
         document.getElementById('st-tc').value = student.tc_no || '';
-        document.getElementById('st-email').value = student.email || '';
       }
       document.getElementById('student-modal').classList.remove('hidden');
     }
     function closeStudentModal() { document.getElementById('student-modal').classList.add('hidden'); }
 
-    function saveStudentProfile(e) {
+    async function verifyStudentStillAllowed() {
+      if (!student || !REQUIRE_ALLOWLIST || !initSupabase()) return true;
+      const { data: allowed } = await sb.from('allowed_students')
+        .select('id')
+        .eq('tc_no', student.tc_no)
+        .eq('is_active', true)
+        .maybeSingle();
+
+      if (!allowed) {
+        student = null;
+        localStorage.removeItem('msa_student');
+        renderStudentBanner();
+        showToast('Erişim yetkiniz kaldırıldığı için oturum kapatıldı.', true);
+        return false;
+      }
+      return true;
+    }
+
+    async function saveStudentProfile(e) {
       e.preventDefault();
-      student = {
-        full_name: document.getElementById('st-fullname').value.trim(),
-        tc_no: document.getElementById('st-tc').value.trim(),
-        email: document.getElementById('st-email').value.trim()
-      };
+      if (!initSupabase()) return showToast('Supabase bağlantısı yok.', true);
+
+      const fullName = document.getElementById('st-fullname').value.trim();
+      const tcNo = document.getElementById('st-tc').value.trim();
+
+      if (REQUIRE_ALLOWLIST) {
+        const { data: allowed } = await sb.from('allowed_students')
+          .select('*')
+          .eq('tc_no', tcNo)
+          .eq('is_active', true)
+          .maybeSingle();
+
+        if (!allowed) {
+          showToast('Bu T.C. Kimlik No için eğitim erişim izni bulunmuyor.', true);
+          return;
+        }
+      }
+
+      student = { full_name: fullName, tc_no: tcNo };
       localStorage.setItem('msa_student', JSON.stringify(student));
       renderStudentBanner();
       closeStudentModal();
-      showToast('Katılımcı bilgileri kaydedildi.');
+      showToast('Giriş başarılı!');
+      notifyTelegram(`🎓 Katılımcı Girişi\nAd Soyad: ${fullName}\nTC: ${tcNo}`);
       if (currentCourse) selectCourse(currentCourse.id);
     }
 
@@ -720,7 +788,7 @@
       const grid = document.getElementById('courses-grid');
       if (!initSupabase()) {
         grid.innerHTML = `<div class="col-span-full bg-amber-50 border border-amber-300 text-amber-900 rounded-2xl p-6 text-sm">
-          Supabase bağlantısı tanımlanmamış. Yönetici olarak <strong>Supabase Ayarı</strong>ndan bilgileri girin veya koda ekleyin.
+          Supabase bağlantısı tanımlanmamış.
         </div>`;
         return;
       }
@@ -732,7 +800,7 @@
       courses = data || [];
       if (!courses.length) {
         grid.innerHTML = `<div class="col-span-full bg-white border border-slate-200 rounded-2xl p-8 text-center text-slate-600 text-sm">
-          Henüz kurs eklenmemiş. <strong>Yönetim</strong> sekmesinden kurs ekleyebilirsin.
+          Henüz kurs eklenmemiş.
         </div>`;
         return;
       }
@@ -756,9 +824,7 @@
       `).join('');
     }
 
-    function todayISO() {
-      return new Date().toISOString().slice(0, 10);
-    }
+    function todayISO() { return new Date().toISOString().slice(0, 10); }
 
     async function getOrCreateProgress(courseId) {
       if (!student) return null;
@@ -773,13 +839,13 @@
         const { data: created } = await sb.from('user_progress').insert({
           tc_no: student.tc_no,
           full_name: student.full_name,
-          email: student.email || null,
           course_id: courseId,
           completed_lesson_ids: [],
           daily_completed_count: 0,
           last_activity_date: today,
           started_at: today
         }).select().single();
+        notifyTelegram(`📌 Yeni Kurs Başlangıcı\nKatılımcı: ${student.full_name} (${student.tc_no})\nKurs: ${currentCourse?.title || courseId}`);
         return created;
       }
 
@@ -797,6 +863,8 @@
     async function selectCourse(courseId) {
       currentCourse = courses.find(c => c.id === courseId);
       if (!currentCourse) return;
+
+      await verifyStudentStillAllowed();
 
       const { data: lessonsData } = await sb.from('lessons').select('*').eq('course_id', courseId).order('order_no', { ascending: true });
       const { data: quizData } = await sb.from('quiz_questions').select('*').eq('course_id', courseId);
@@ -867,15 +935,13 @@
     }
 
     async function openClassroom(lessonId = null) {
-      if (!student) {
+      if (!(await verifyStudentStillAllowed()) || !student) {
         openStudentModal();
-        showToast('Önce katılımcı bilgilerinizi girin.', true);
+        showToast('Önce yetkili katılımcı girişi yapın.', true);
         return;
       }
-      if (!currentLessons.length) {
-        showToast('Bu kursta ders yok.', true);
-        return;
-      }
+      if (!currentLessons.length) return showToast('Bu kursta ders yok.', true);
+
       currentProgress = await getOrCreateProgress(currentCourse.id);
       const completedIds = Array.isArray(currentProgress.completed_lesson_ids) ? currentProgress.completed_lesson_ids : [];
 
@@ -933,8 +999,7 @@
       const todayCount = currentProgress.last_activity_date === today ? currentProgress.daily_completed_count : 0;
 
       if (todayCount >= currentCourse.daily_lesson_limit) {
-        showToast('Günlük ders limitiniz doldu! Yarın devam edebilirsiniz.', true);
-        return;
+        return showToast('Günlük ders limitiniz doldu! Yarın devam edebilirsiniz.', true);
       }
 
       const completedIds = Array.isArray(currentProgress.completed_lesson_ids) ? [...currentProgress.completed_lesson_ids] : [];
@@ -951,6 +1016,7 @@
 
       if (error) return showToast('Kaydedilemedi: ' + error.message, true);
       showToast('Ders tamamlandı!');
+      notifyTelegram(`✅ Ders Tamamlandı\nKatılımcı: ${student.full_name}\nKurs: ${currentCourse.title}\nDers: ${currentLesson.title}\nİlerleme: ${completedIds.length}/${currentLessons.length}`);
       closeClassroom();
     }
 
@@ -970,7 +1036,6 @@
       `).join('');
       document.getElementById('quiz-modal').classList.remove('hidden');
     }
-
     function closeQuizModal() { document.getElementById('quiz-modal').classList.add('hidden'); }
 
     async function submitQuiz(e) {
@@ -993,6 +1058,7 @@
 
       if (!passed) {
         showToast(`Sınav puanınız: ${score}. Geçme notu (${currentCourse.pass_score}) sağlanamadı.`, true);
+        notifyTelegram(`❌ Sınav Geçilemedi\nKatılımcı: ${student.full_name}\nKurs: ${currentCourse.title}\nPuan: ${score}`);
         selectCourse(currentCourse.id);
         return;
       }
@@ -1019,6 +1085,7 @@
 
       if (error) return showToast('Belge oluşturulamadı: ' + error.message, true);
       showToast(`Tebrikler! ${score} puan ile ${docType} oluşturuldu.`);
+      notifyTelegram(`🏆 Belge Oluşturuldu!\nKatılımcı: ${student.full_name} (${student.tc_no})\nKurs: ${currentCourse.title}\nBelge Türü: ${docType}\nBelge No: ${certNo}\nPuan: ${score}`);
       renderCertModal(certRow, docType, currentCourse.title);
       selectCourse(currentCourse.id);
     }
@@ -1061,7 +1128,6 @@
       document.getElementById('cert-auth-val').textContent = cert.authority_title || 'Eğitim Koordinatörlüğü';
       document.getElementById('cert-sig-script').textContent = cert.signatory_name || 'Ms-Academia';
 
-      // QR Kod Görseli
       const verifyUrl = buildVerifyUrl(cert.cert_number);
       document.getElementById('cert-qr-img').src =
         `https://api.qrserver.com/v1/create-qr-code/?size=160x160&data=${encodeURIComponent(verifyUrl)}`;
@@ -1069,7 +1135,6 @@
 
       document.getElementById('cert-modal').classList.remove('hidden');
     }
-
     function closeCertModal() { document.getElementById('cert-modal').classList.add('hidden'); }
 
     async function verifyCertificateByCode(code) {
@@ -1104,6 +1169,103 @@
     async function verifyCertificate(e) {
       e.preventDefault();
       await verifyCertificateByCode(document.getElementById('verify-cert-input').value);
+    }
+
+    async function addAllowedStudent(e) {
+      e.preventDefault();
+      if (!initSupabase()) return;
+      const tcNo = document.getElementById('adm-allow-tc').value.trim();
+      const fullName = document.getElementById('adm-allow-name').value.trim();
+      const { error } = await sb.from('allowed_students').upsert({ tc_no: tcNo, full_name: fullName || null, is_active: true }, { onConflict: 'tc_no' });
+      if (error) return showToast('Eklenemedi: ' + error.message, true);
+      e.target.reset();
+      showToast('İzinli T.C. eklendi!');
+      loadAllowedStudents();
+    }
+
+    async function removeAllowedStudent(id, tcNo) {
+      if (!sb) return;
+      const { error } = await sb.from('allowed_students').delete().eq('id', id);
+      if (error) return showToast('Kaldırılamadı: ' + error.message, true);
+      showToast(`${tcNo} izin listesinden kaldırıldı.`);
+      loadAllowedStudents();
+    }
+
+    async function loadAllowedStudents() {
+      if (!sb) return;
+      const { data } = await sb.from('allowed_students').select('*').eq('is_active', true).order('created_at', { ascending: false });
+      const list = data || [];
+      const badge = document.getElementById('allowed-count-badge');
+      if (badge) badge.textContent = `${list.length} İzinli Kişi`;
+      const box = document.getElementById('allowed-students-list');
+      if (!box) return;
+      box.innerHTML = list.map(a => `
+        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white border border-blue-200 font-semibold">
+          <span>${escapeHtml(a.tc_no)}${a.full_name ? ' — ' + escapeHtml(a.full_name) : ''}</span>
+          <button type="button" onclick="removeAllowedStudent('${a.id}', '${escapeHtml(a.tc_no)}')" title="İzni Kaldır"
+            class="text-red-600 hover:text-red-800 ml-1 font-bold">
+            <i class="fa-solid fa-xmark"></i>
+          </button>
+        </span>
+      `).join('') || '<span class="text-slate-500">Henüz izinli T.C. eklenmemiş.</span>';
+    }
+
+    async function loadAdminTracking() {
+      if (!sb) return;
+      const box = document.getElementById('admin-tracking-box');
+      const [{ data: prog }, { data: certs }, { data: allCourses }] = await Promise.all([
+        sb.from('user_progress').select('*').order('updated_at', { ascending: false }).limit(100),
+        sb.from('certificates').select('*'),
+        sb.from('courses').select('id, title')
+      ]);
+
+      if (!prog || !prog.length) {
+        box.innerHTML = '<div class="text-slate-500">Henüz katılım kaydı yok.</div>';
+        return;
+      }
+
+      const courseMap = {};
+      (allCourses || []).forEach(c => { courseMap[c.id] = c.title; });
+
+      const rows = prog.map(p => {
+        const cMatch = (certs || []).find(c => c.tc_no === p.tc_no && c.course_id === p.course_id);
+        const doneCount = Array.isArray(p.completed_lesson_ids) ? p.completed_lesson_ids.length : 0;
+        const courseName = courseMap[p.course_id] || 'Silinmiş Kurs';
+        const statusBadge = cMatch
+          ? '<span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 font-bold">Belge Aldı</span>'
+          : (p.completed_at
+            ? '<span class="px-2 py-0.5 rounded-full bg-blue-100 text-blue-800 font-bold">Sınav Aşamasında</span>'
+            : '<span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 font-bold">Devam Ediyor</span>');
+
+        return `
+          <tr class="border-b border-slate-100">
+            <td class="py-2 pr-3 font-bold text-slate-900">${escapeHtml(p.full_name)}</td>
+            <td class="py-2 pr-3">${escapeHtml(p.tc_no)}</td>
+            <td class="py-2 pr-3 font-semibold text-blue-950">${escapeHtml(courseName)}</td>
+            <td class="py-2 pr-3">${doneCount} ders</td>
+            <td class="py-2 pr-3">${p.quiz_score !== null && p.quiz_score !== undefined ? p.quiz_score : '-'}</td>
+            <td class="py-2 pr-3">${statusBadge}</td>
+            <td class="py-2 pr-3 font-semibold text-emerald-800">${cMatch ? escapeHtml(cMatch.cert_number) : '-'}</td>
+          </tr>
+        `;
+      }).join('');
+
+      box.innerHTML = `
+        <table class="w-full text-left border-collapse">
+          <thead>
+            <tr class="border-b border-slate-200 text-slate-500">
+              <th class="py-1.5 pr-3">Katılımcı</th>
+              <th class="py-1.5 pr-3">T.C.</th>
+              <th class="py-1.5 pr-3">Katıldığı Eğitim</th>
+              <th class="py-1.5 pr-3">Tamamlanan</th>
+              <th class="py-1.5 pr-3">Sınav</th>
+              <th class="py-1.5 pr-3">Durum</th>
+              <th class="py-1.5 pr-3">Belge No</th>
+            </tr>
+          </thead>
+          <tbody>${rows}</tbody>
+        </table>
+      `;
     }
 
     async function populateAdminCourseSelects() {
@@ -1205,14 +1367,14 @@
       }[m]));
     }
 
-    // URL'de ?belge=KOD parametresi varsa (QR okutulduğunda) otomatik doğrulama ekranına götür
     const urlParams = new URLSearchParams(window.location.search);
     const belgeParam = urlParams.get('belge');
 
     renderStudentBanner();
-    loadCourses().then(() => {
+    loadCourses().then(async () => {
+      await verifyStudentStillAllowed();
       if (belgeParam) verifyCertificateByCode(belgeParam);
     });
   </script>
 </body>
-  </html>
+          </html>
